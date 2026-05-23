@@ -1,0 +1,109 @@
+<div class="layout">
+
+  <!-- Mobile Toggle -->
+  <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <h2>MedDocs</h2>
+    <ul>
+      <li [class.active]="currentPath === '/dashboard'" (click)="navigate('/dashboard')">Dashboard</li>
+      <li [class.active]="currentPath === '/documents'" (click)="navigate('/documents')">Documents</li>
+      <li [class.active]="currentPath === '/folders'" (click)="navigate('/folders')">Folders</li>
+      @if (user.role === 'admin') {
+        <li [class.active]="currentPath === '/users'" (click)="navigate('/users')">Users</li>
+        <li [class.active]="currentPath === '/logs'" (click)="navigate('/logs')">Logs</li>
+      }
+      <li [class.active]="currentPath === '/profile'" (click)="navigate('/profile')">Profile</li>
+    </ul>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <h1>User Management</h1>
+
+    @if (message) {
+      <p class="success">{{ message }}</p>
+    }
+
+    <!-- Create User Form -->
+    <div class="form-box">
+      <h2>Create New User</h2>
+      <input type="text" [(ngModel)]="newName" placeholder="Full Name" />
+      <input type="email" [(ngModel)]="newEmail" placeholder="Email" />
+      <input type="password" [(ngModel)]="newPassword" placeholder="Password" />
+      <select [(ngModel)]="newRole">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button (click)="createUser()">Create User</button>
+    </div>
+
+    <!-- Edit User Form -->
+    @if (editingUser) {
+      <div class="form-box">
+        <h2>Edit User</h2>
+        <input type="text" [(ngModel)]="editingUser.name" placeholder="Name" />
+        <select [(ngModel)]="editingUser.role">
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+        </select>
+        <select [(ngModel)]="editingUser.status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <div class="btn-row">
+          <button (click)="saveUser()">Save</button>
+          <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+    }
+
+    <!-- Users Table -->
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (users.length === 0) {
+            <tr><td colspan="6" class="empty">No users found.</td></tr>
+          }
+          @for (u of users; track u.id) {
+            <tr>
+              <td>{{ u.id }}</td>
+              <td>{{ u.name }}</td>
+              <td>{{ u.email }}</td>
+              <td>
+                <span class="badge" [class.admin]="u.role === 'admin'">
+                  {{ u.role }}
+                </span>
+              </td>
+              <td>
+                <span class="badge"
+                  [class.active]="u.status === 'active'"
+                  [class.inactive]="u.status === 'inactive'">
+                  {{ u.status }}
+                </span>
+              </td>
+              <td>
+                <button class="edit-btn" (click)="editUser(u)">Edit</button>
+                <button class="del-btn" (click)="deleteUser(u.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

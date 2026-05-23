@@ -1,0 +1,55 @@
+<div class="layout">
+
+  <!-- Mobile Toggle -->
+  <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <h2>MedDocs</h2>
+    <ul>
+      <li [class.active]="currentPath === '/dashboard'" (click)="navigate('/dashboard')">Dashboard</li>
+      <li [class.active]="currentPath === '/documents'" (click)="navigate('/documents')">Documents</li>
+      <li [class.active]="currentPath === '/folders'" (click)="navigate('/folders')">Folders</li>
+      @if (user.role === 'admin') {
+        <li [class.active]="currentPath === '/users'" (click)="navigate('/users')">Users</li>
+        <li [class.active]="currentPath === '/logs'" (click)="navigate('/logs')">Logs</li>
+      }
+      <li [class.active]="currentPath === '/profile'" (click)="navigate('/profile')">Profile</li>
+    </ul>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <h1>System Logs</h1>
+
+    <!-- Logs Table -->
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (logs.length === 0) {
+            <tr><td colspan="4" class="empty">No logs found.</td></tr>
+          }
+          @for (log of logs; track log.id) {
+            <tr>
+              <td>{{ log.id }}</td>
+              <td>{{ log.name }}</td>
+              <td>{{ log.action }}</td>
+              <td>{{ log.created_at | date:'medium' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

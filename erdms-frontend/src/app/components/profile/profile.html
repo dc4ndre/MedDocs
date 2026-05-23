@@ -1,0 +1,71 @@
+<div class="layout">
+
+  <!-- Mobile Toggle -->
+  <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <h2>MedDocs</h2>
+    <ul>
+        <li [class.active]="currentPath === '/dashboard'" (click)="navigate('/dashboard')">Dashboard</li>
+        <li [class.active]="currentPath === '/documents'" (click)="navigate('/documents')">Documents</li>
+        <li [class.active]="currentPath === '/folders'" (click)="navigate('/folders')">Folders</li>
+        @if (user.role === 'admin') {
+            <li [class.active]="currentPath === '/users'" (click)="navigate('/users')">Users</li>
+            <li [class.active]="currentPath === '/logs'" (click)="navigate('/logs')">Logs</li>
+        }
+        <li [class.active]="currentPath === '/profile'" (click)="navigate('/profile')">Profile</li>
+    </ul>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <h1>My Profile</h1>
+
+    @if (message) {
+      <p class="success">{{ message }}</p>
+    }
+    @if (errorMsg) {
+      <p class="error">{{ errorMsg }}</p>
+    }
+
+    <!-- Profile Info -->
+    <div class="form-box">
+      <h2>Personal Information</h2>
+      <div class="info-row">
+        <span class="info-label">Role</span>
+        <span class="badge" [class.admin]="user.role === 'admin'">{{ user.role }}</span>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="name" placeholder="Full Name" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="email" placeholder="Email" disabled />
+      </div>
+      <button (click)="updateProfile()">Update Profile</button>
+    </div>
+
+    <!-- Change Password -->
+    <div class="form-box">
+      <h2>Change Password</h2>
+      <div class="form-group">
+        <label>Old Password</label>
+        <input type="password" [(ngModel)]="oldPassword" placeholder="Enter old password" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" [(ngModel)]="newPassword" placeholder="Enter new password" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
+      </div>
+      <button (click)="changePassword()">Change Password</button>
+    </div>
+
+  </div>
+</div>

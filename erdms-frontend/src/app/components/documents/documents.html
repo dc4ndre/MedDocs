@@ -1,0 +1,164 @@
+<div class="layout">
+
+  <!-- Mobile Toggle -->
+  <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <h2>MedDocs</h2>
+    <ul>
+      <li [class.active]="currentPath === '/dashboard'" (click)="navigate('/dashboard')">Dashboard</li>
+      <li [class.active]="currentPath === '/documents'" (click)="navigate('/documents')">Documents</li>
+      <li [class.active]="currentPath === '/folders'" (click)="navigate('/folders')">Folders</li>
+      @if (user.role === 'admin') {
+        <li [class.active]="currentPath === '/users'" (click)="navigate('/users')">Users</li>
+        <li [class.active]="currentPath === '/logs'" (click)="navigate('/logs')">Logs</li>
+      }
+      <li [class.active]="currentPath === '/profile'" (click)="navigate('/profile')">Profile</li>
+    </ul>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <h1>Documents</h1>
+
+    @if (message) {
+      <p [class.success]="!message.startsWith('❌')" 
+        [class.error]="message.startsWith('❌')">
+        {{ message }}
+      </p>
+    }
+
+    <!-- Upload Form (Admin Only) -->
+    @if (user.role === 'admin') {
+      <div class="form-box">
+        <h2>Upload Document</h2>
+        <input type="text" [(ngModel)]="title" placeholder="Document Title" />
+        <input type="text" [(ngModel)]="description" placeholder="Description" />
+        <select [(ngModel)]="category">
+          <option value="">-- Select Category --</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <select [(ngModel)]="folder_id">
+          <option value="">-- Select Folder --</option>
+          @for (folder of folders; track folder.id) {
+            <option [value]="folder.id">{{ folder.name }}</option>
+          }
+        </select>
+        <select [(ngModel)]="access">
+          <option value="public">Public (All Users)</option>
+          <option value="private">Private (Admin Only)</option>
+        </select>
+        <input type="file" (change)="onFileChange($event)" />
+        <button (click)="uploadDocument()">Upload</button>
+      </div>
+    }
+
+    <!-- Edit Document Form (Admin Only) -->
+    @if (editingDocument) {
+      <div class="form-box">
+        <h2>Edit Document</h2>
+        <input type="text" [(ngModel)]="editingDocument.title" placeholder="Title" />
+        <input type="text" [(ngModel)]="editingDocument.description" placeholder="Description" />
+        <select [(ngModel)]="editingDocument.category">
+          <option value="">-- Select Category --</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <select [(ngModel)]="editingDocument.folder_id">
+          <option value="">-- Select Folder --</option>
+          @for (folder of folders; track folder.id) {
+            <option [value]="folder.id">{{ folder.name }}</option>
+          }
+        </select>
+        <select [(ngModel)]="editingDocument.access">
+          <option value="public">Public (All Users)</option>
+          <option value="private">Private (Admin Only)</option>
+        </select>
+        <div class="btn-row">
+          <button (click)="saveDocument()">Save</button>
+          <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+    }
+
+    <!-- Search and Filter -->
+    <div class="filter-box">
+      <input
+        type="text"
+        [(ngModel)]="searchKeyword"
+        (input)="applyFilter()"
+        placeholder="Search by title or description..."
+        class="search-input"
+      />
+      <select [(ngModel)]="selectedFolderFilter" (change)="applyFilter()">
+        <option value="">-- All Folders --</option>
+        @for (folder of folders; track folder.id) {
+          <option [value]="folder.id">{{ folder.name }}</option>
+        }
+      </select>
+      <select [(ngModel)]="selectedCategoryFilter" (change)="applyFilter()">
+        <option value="">-- All Categories --</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Documents Table -->
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Folder</th>
+            <th>Access</th>
+            <th>Date</th>
+            <th>View</th>
+            @if (user.role === 'admin') {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (filteredDocuments.length === 0) {
+            <tr><td colspan="8" class="empty">No documents found.</td></tr>
+          }
+          @for (doc of filteredDocuments; track doc.id) {
+            <tr>
+              <td>{{ doc.id }}</td>
+              <td>{{ doc.title }}</td>
+              <td>{{ doc.category }}</td>
+              <td>{{ getFolderName(doc.folder_id) }}</td>
+              <td>
+                <span class="badge" [class.public]="doc.access === 'public'"
+                  [class.private]="doc.access === 'private'">
+                  {{ doc.access }}
+                </span>
+              </td>
+              <td>{{ doc.created_at | date:'short' }}</td>
+              <td>
+                <a class="view-btn" [href]="'http://localhost:3000/' + doc.filepath" target="_blank">👁 View</a>
+                <button class="download-btn" (click)="downloadDocument(doc.filepath, doc.title, doc.category)">⬇ Download</button>
+              </td>
+              @if (user.role === 'admin') {
+                <td>
+                  <button class="edit-btn" (click)="editDocument(doc)">Edit</button>
+                  <button class="del-btn" (click)="deleteDocument(doc.id)">Delete</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

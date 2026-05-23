@@ -1,0 +1,92 @@
+<div class="layout">
+
+  <!-- Mobile Toggle -->
+  <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <h2>MedDocs</h2>
+    <ul>
+      <li [class.active]="currentPath === '/dashboard'" (click)="navigate('/dashboard')">Dashboard</li>
+      <li [class.active]="currentPath === '/documents'" (click)="navigate('/documents')">Documents</li>
+      <li [class.active]="currentPath === '/folders'" (click)="navigate('/folders')">Folders</li>
+      @if (user.role === 'admin') {
+        <li [class.active]="currentPath === '/users'" (click)="navigate('/users')">Users</li>
+        <li [class.active]="currentPath === '/logs'" (click)="navigate('/logs')">Logs</li>
+      }
+      <li [class.active]="currentPath === '/profile'" (click)="navigate('/profile')">Profile</li>
+    </ul>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <h1>Welcome, {{ user.name }}!</h1>
+    <p class="role-badge">{{ user.role | uppercase }}</p>
+
+    <!-- Quick Stats Cards -->
+    <div class="stats">
+      @if (user.role === 'admin') {
+        <div class="card" (click)="navigate('/users')">
+          <p>Total Users</p>
+          <h3>{{ totalUsers }}</h3>
+          <span class="card-link">Manage Users →</span>
+        </div>
+      }
+      <div class="card" (click)="navigate('/documents')">
+        <p>Total Documents</p>
+        <h3>{{ totalDocuments }}</h3>
+        <span class="card-link">View Documents →</span>
+      </div>
+      <div class="card" (click)="navigate('/folders')">
+        <p>Total Folders</p>
+        <h3>{{ totalFolders }}</h3>
+        <span class="card-link">View Folders →</span>
+      </div>
+    </div>
+
+    <!-- System Usage Statistics (Admin Only) -->
+    @if (user.role === 'admin') {
+      <div class="section-title">System Usage Statistics</div>
+      <div class="stats">
+        <div class="card usage">
+          <p>Total Logins</p>
+          <h3>{{ totalLogins }}</h3>
+          <span class="card-sub">All time login count</span>
+        </div>
+        <div class="card usage">
+          <p>Active Users</p>
+          <h3>{{ activeUsers }}</h3>
+          <span class="card-sub">Currently active accounts</span>
+        </div>
+        <div class="card usage">
+          <p>Total Uploads</p>
+          <h3>{{ totalUploads }}</h3>
+          <span class="card-sub">Documents uploaded</span>
+        </div>
+        <div class="card usage">
+          <p>Total Downloads</p>
+          <h3>{{ totalDownloads }}</h3>
+          <span class="card-sub">Documents downloaded</span>
+        </div>
+      </div>
+    }
+
+    <!-- Recent Activity -->
+    <div class="logs-section">
+      <h2>Recent Activity</h2>
+      @if (recentLogs.length === 0) {
+        <p class="empty">No recent activity.</p>
+      }
+      @for (log of recentLogs; track log.id) {
+        <div class="log-item">
+          <span class="log-user">{{ log.name }}</span>
+          <span class="log-action">{{ log.action }}</span>
+          <span class="log-time">{{ log.created_at | date:'short' }}</span>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

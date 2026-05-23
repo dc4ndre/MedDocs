@@ -1,0 +1,36 @@
+/* Folder View Header */
+.folder-view-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.folder-view-header h1 {
+  font-size: 22px;
+  color: #1a6b4a;
+  margin: 0;
+}
+
+.back-btn {
+  background: white;
+  color: #1a6b4a;
+  border: 1px solid #c8e6d4;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.back-btn:hover {
+  background: #e8f5ee;
+}
+
+/* Folder Info */
+.folder-info {
+  text-align: center;
+  cursor: pointer;
+}

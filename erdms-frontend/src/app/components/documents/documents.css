@@ -1,0 +1,6 @@
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .form-box input[type="file"] {
+    font-size: 12px;
+  }
+}
